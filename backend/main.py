@@ -1,7 +1,27 @@
 from fastapi import FastAPI
-from airport_repo import *
+from fastapi.middleware.cors import CORSMiddleware
+from airport_repo import (
+    get_airports,
+    get_airport_by_iata,
+    get_routes_from,
+    compare_airports,
+    nearest_airport,
+    airports_per_country,
+    airports_per_continent,
+    airports_per_region,
+    most_connected_airports,
+    direct_route
+)
 
 app = FastAPI(title="Airport Neo4j API")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:3000"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 @app.get("/airports")
 def airports(limit: int = 50):
@@ -26,6 +46,14 @@ def nearest(lat: float, lon: float):
 @app.get("/stats/airports-by-country")
 def stats_country():
     return airports_per_country()
+
+@app.get("/stats/airports-by-continent")
+def stats_country():
+    return airports_per_continent()
+
+@app.get("/stats/airports-by-continent")
+def stats_country():
+    return airports_per_region()
 
 @app.get("/stats/most-connected")
 def stats_connected(limit: int = 10):

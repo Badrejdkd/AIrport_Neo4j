@@ -1,7 +1,7 @@
 from neo4j_db import get_session
 
 # --------------------------------------------------
-# 1. Consultation des informations sur les aéroports
+#  Consultation des informations sur les aéroports
 #    (Requête Filtre)
 # --------------------------------------------------
 def get_airports(limit=50):
@@ -23,7 +23,7 @@ def get_airports(limit=50):
 
 
 # --------------------------------------------------
-# 2. Chercher un aéroport spécifique (IATA)
+# Chercher un aéroport spécifique (IATA)
 #    (Requête Filtre)
 # --------------------------------------------------
 def get_airport_by_iata(iata):
@@ -45,7 +45,7 @@ def get_airport_by_iata(iata):
 
 
 # --------------------------------------------------
-# 3. Visualisation des routes aériennes
+# Visualisation des routes aériennes
 #    (Requête Chemin)
 # --------------------------------------------------
 def get_routes_from(iata, limit=50):
@@ -86,21 +86,29 @@ def nearest_airport(lat, lon):
     query = """
     MATCH (a:Airport)
     WITH a,
-         point({latitude:a.lat, longitude:a.lon}) AS p1,
-         point({latitude:$lat, longitude:$lon}) AS p2
+         point({
+           latitude: toFloat(a.lat),
+           longitude: toFloat(a.lon)
+         }) AS p1,
+         point({
+           latitude: toFloat($lat),
+           longitude: toFloat($lon)
+         }) AS p2
     RETURN
       a.iata AS iata,
       a.city AS city,
-      distance(p1, p2) AS distance
+      point.distance(p1, p2) AS distance
     ORDER BY distance ASC
     LIMIT 1
     """
     with get_session() as session:
-        return session.run(query, lat=lat, lon=lon).single()
+        result = session.run(query, lat=lat, lon=lon)
+        return result.single()
+
 
 
 # --------------------------------------------------
-# 6. Nombre d’aéroports par pays
+# Nombre d’aéroports par pays
 #    (Requête Agrégation)
 # --------------------------------------------------
 def airports_per_country():
@@ -114,9 +122,36 @@ def airports_per_country():
     with get_session() as session:
         return [r.data() for r in session.run(query)]
 
-
 # --------------------------------------------------
-# 7. Aéroports les mieux connectés
+#    Nombre d’aéroports par continent
+#    (Requête Agrégation)
+# --------------------------------------------------
+def airports_per_continent():
+    query = """
+    MATCH (a:Airport)
+    RETURN
+      a.continent AS continent,
+      count(a) AS airport_count
+    ORDER BY airport_count DESC
+    """
+    with get_session() as session:
+        return [r.data() for r in session.run(query)]
+    # --------------------------------------------------
+#   Nombre d’aéroports par region
+#    (Requête Agrégation)
+# --------------------------------------------------
+def airports_per_region():
+    query = """
+    MATCH (a:Airport)
+    RETURN
+      a.region AS continent,
+      count(a) AS airport_count
+    ORDER BY airport_count DESC
+    """
+    with get_session() as session:
+        return [r.data() for r in session.run(query)]
+# --------------------------------------------------
+# Aéroports les mieux connectés
 #    (Requête Analyse)
 # --------------------------------------------------
 def most_connected_airports(limit=10):
@@ -133,12 +168,12 @@ def most_connected_airports(limit=10):
 
 
 # --------------------------------------------------
-# 8. Destinations directes entre deux aéroports
+# Destinations directes entre deux aéroports
 #    (Requête Voisin)
 # --------------------------------------------------
 def direct_route(iata1, iata2):
     query = """
-    MATCH (a:Airport {iata:$iata1})-[:route]->(b:Airport {iata:$iata2})
+    MATCH (a:Airport {iata:$iata1})-[:ROUTE]->(b:Airport {iata:$iata2})
     RETURN a.iata AS from, b.iata AS to
     """
     with get_session() as session:
