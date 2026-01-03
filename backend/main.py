@@ -10,7 +10,8 @@ from airport_repo import (
     airports_per_continent,
     airports_per_region,
     most_connected_airports,
-    direct_route
+    direct_route,
+    nearst_airport_by_iata
 )
 
 app = FastAPI(title="Airport Neo4j API")
@@ -62,3 +63,7 @@ def stats_connected(limit: int = 10):
 @app.get("/direct-route")
 def direct(iata1: str, iata2: str):
     return direct_route(iata1, iata2)
+
+@app.get("/search_aeroport")
+def direct(iata1: str):
+    return nearst_airport_by_iata(iata1)

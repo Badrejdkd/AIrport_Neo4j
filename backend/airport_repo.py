@@ -1,7 +1,10 @@
 from neo4j_db import get_session
 
+#  voir fichierrrrr main poursavoir les repertoirrrrr a utiliserrrrrr
+
+
 # --------------------------------------------------
-#  Consultation des informations sur les aéroports
+# Consultation des informations sur les aéroports
 #    (Requête Filtre)
 # --------------------------------------------------
 def get_airports(limit=50):
@@ -103,6 +106,37 @@ def nearest_airport(lat, lon):
     """
     with get_session() as session:
         result = session.run(query, lat=lat, lon=lon)
+        return result.single()
+
+# --------------------------------------------------
+# Trouver les aeroports entrer iata sortiii iata lat lon ////newwww
+# --------------------------------------------------
+def nearst_airport_by_iata(iata):
+    query = """
+    MATCH (a:Airport {iata:$iata})
+    RETURN
+      a.iata AS iata,
+      a.lat AS lat,
+      a.lon AS lon
+    """
+    with get_session() as session:
+        result = session.run(query, iata=iata)
+        return result.single()
+    
+
+# --------------------------------------------------
+# Trouver tout les aeroport 
+# --------------------------------------------------
+def nearst_airport_by_iata(iata):
+    query = """
+    MATCH (a:Airport {iata:$iata})
+    RETURN
+      a.iata AS iata,
+      a.lat AS lat,
+      a.lon AS lon
+    """
+    with get_session() as session:
+        result = session.run(query, iata=iata)
         return result.single()
 
 
